@@ -13,6 +13,7 @@ import Index from "./pages/Index";
 // Keeps heavy deps (jsPDF / html2canvas used by the catalog generator)
 // out of the initial bundle.
 const Admin = lazy(() => import("./pages/Admin"));
+const Privacidade = lazy(() => import("./pages/Privacidade"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const queryClient = new QueryClient();
@@ -40,6 +41,7 @@ const App = () => {
                   <Routes>
                     <Route path="/" element={<Index />} />
                     <Route path="/admin" element={<Admin />} />
+                    <Route path="/privacidade" element={<Privacidade />} />
                     {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                     <Route path="*" element={<NotFound />} />
                   </Routes>

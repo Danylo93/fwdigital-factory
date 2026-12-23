@@ -8,26 +8,61 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { Mail, Phone, MapPin, Clock, Send } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { whatsappUrl } from "./WhatsAppCTA";
 
 const Contact = () => {
   const { t } = useLanguage();
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  // O envio abre o WhatsApp da agencia com o pedido ja escrito.
+  // Tem de ser sincrono: window.open depois de um await e barrado
+  // como pop-up, porque deixa de contar como acao do visitante.
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsSubmitting(true);
 
-    // Simulate form submission
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    
+    const form = e.currentTarget;
+    const dados = new FormData(form);
+    const campo = (nome: string) => String(dados.get(nome) ?? "").trim();
+
+    const rotuloServico: Record<string, string> = {
+      app: t('contact.form.service.app'),
+      system: t('contact.form.service.system'),
+      website: t('contact.form.service.website'),
+      landing: t('contact.form.service.landing'),
+      custom: t('contact.form.service.custom'),
+    };
+    const rotuloOrcamento: Record<string, string> = {
+      "1000-5000": t('contact.form.budget.1000-5000'),
+      "5000-15000": t('contact.form.budget.5000-15000'),
+      "15000-30000": t('contact.form.budget.15000-30000'),
+      "30000+": t('contact.form.budget.30000+'),
+    };
+
+    const linhas = [
+      "Novo contato pelo site",
+      "",
+      `Nome: ${campo("name")}`,
+      `E-mail: ${campo("email")}`,
+    ];
+    if (campo("phone")) linhas.push(`Telefone: ${campo("phone")}`);
+    if (campo("service")) linhas.push(`Servico: ${rotuloServico[campo("service")] ?? campo("service")}`);
+    if (campo("budget")) linhas.push(`Orcamento: ${rotuloOrcamento[campo("budget")] ?? campo("budget")}`);
+    linhas.push("", campo("message"));
+
+    const destino = whatsappUrl(linhas.join("\n"));
+    const aba = window.open(destino, "_blank", "noopener,noreferrer");
+    // Se o navegador barrar a aba nova, vai na mesma aba: o lead nao se perde.
+    if (!aba) window.location.href = destino;
+
     toast({
       title: t('contact.success.title'),
       description: t('contact.success.description'),
     });
-    
+
     setIsSubmitting(false);
-    (e.target as HTMLFormElement).reset();
+    form.reset();
   };
 
   const contactInfo = [

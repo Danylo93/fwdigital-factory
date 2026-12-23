@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { Mail, Phone, MapPin, ArrowUpRight } from "lucide-react";
 import { FaWhatsapp, FaInstagram, FaLinkedinIn } from "react-icons/fa";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -147,9 +148,9 @@ const Footer = () => {
         <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-border/60 pt-8 sm:flex-row">
           <p className="text-sm text-muted-foreground">{t("footer.copyright")}</p>
           <div className="flex gap-6 text-sm">
-            <a href="#" className="text-muted-foreground transition-colors hover:text-primary">
+            <Link to="/privacidade" className="text-muted-foreground transition-colors hover:text-primary">
               {t("footer.privacy")}
-            </a>
+            </Link>
             <a href="#" className="text-muted-foreground transition-colors hover:text-primary">
               {t("footer.terms")}
             </a>
